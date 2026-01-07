@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.env
+venv/
+ENV/
+.envrc
+.DS_Store
+
+# Data
+data/
+*.csv
+*.xlsx
+
+# Logs & outputs
+logs/
+outputs/
+*.log
+
+# VS Code
+.vscode/
+
+# OS
+Thumbs.db
+
+presentation-template.ipynb
+project-report.pdf
+code.pdf
+Intelligent_Finance_Advanced_LLM_RAG_Agent_Development_Roadmap_Aman.pdf
