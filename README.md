@@ -1,46 +1,42 @@
-# Cost‑Optimized Credit Risk Modeling
+# Cost-Optimized Credit Risk Modelling
 
-A machine learning project to build a **credit risk prediction model** and evaluate it within a cost‑sensitive framework. The goal of this repository is to explore and implement models that assess the likelihood of loan default, optimize for predictive performance, and incorporate cost considerations relevant to financial decision making.
+Predicts loan defaults and picks the decision threshold that loses the least money, rather than the one with the best accuracy. Course project for STATS 780 at McMaster University.
 
----
+## The idea
 
-## Repository Contents
+Missing a borrower who defaults costs far more than turning away one who would have repaid. This project gives each mistake a dollar cost:
 
-| File | Description |
-|------|-------------|
-| `Report.ipynb` | Main analysis and modeling notebook with full EDA, model training, evaluation, and results. |
-| `data/` | Folder containing the datasets used (if included). |
-| `models/` | Saved model artifacts (optional). |
-| `requirements.txt` | Python dependencies needed to run the project. |
+| Mistake | Assumed cost |
+|---|---|
+| Approving a loan that defaults | 60% of the loan amount + $200 collection cost |
+| Rejecting a loan that would be repaid | 8% of the loan amount (lost profit) + $50 |
 
-> *Note:* If your project uses additional scripts (e.g., preprocessing or utility files), add them here.
+It then tries thresholds from 0.01 to 0.99 on the validation set and looks for the lowest total cost.
 
----
+## Data
 
-## Project Overview
+87,490 loans after cleaning, about 19% of them defaults, from the Loan Default Prediction dataset on Kaggle. The split is 40% train, 30% validation and 30% test, stratified by outcome.
 
-This project focuses on building a **machine learning model for credit risk analysis** — predicting whether a borrower will default on their loan — using historical loan data. It also explores strategies for **cost optimization**, where the financial impacts of misclassification (false positive/negative) are considered in model assessment.
+## Results on the test set
 
-Typical steps included:
+| Model | Threshold | Recall on defaults | Precision on defaults | Accuracy |
+|---|---|---|---|---|
+| LightGBM | 0.32 | 0.86 | 0.34 | 0.66 |
+| Logistic regression | 0.32 | 0.89 | 0.33 | 0.64 |
 
-1. **Exploratory Data Analysis (EDA)**  
-   – Understand distribution of key features such as credit score, income, debt ratios, etc.
+Both models catch most defaults but also flag many good loans. That is the trade the cost assumptions ask for. Logistic regression does about as well as LightGBM here.
 
-2. **Data Preprocessing**  
-   – Handle missing values  
-   – Encode categorical variables  
-   – Scale / normalize features as necessary
+## Files
 
-3. **Model Training**  
-   – Train one or more models (e.g., Logistic Regression, Random Forest, XGBoost)  
-   – Use cross‑validation to assess performance
+- `Code.ipynb`: cleaning, models, threshold search and test results
+- `Report.ipynb`, `Final_report.pdf`: the written report
+- `presentation.pdf`: slides
 
-4. **Cost‑Sensitive Evaluation**  
-   – Evaluate predictive performance not only via accuracy/AUC but also in terms of cost impact  
-   – Analyze tradeoffs between different evaluation metrics in financial contexts
+To run `Code.ipynb`, download the dataset from Kaggle and save it as `Data_Train.csv` next to the notebook.
 
-5. **Visualizations & Reporting**  
-   – Plots of ROC, confusion matrices, cost curves, and feature importance
+## Limitations
 
----
-
+- The costs are assumptions, not figures from a lender.
+- There is no comparison yet with the default 0.5 threshold, so the money saved is not measured.
+- LightGBM was tested at 0.32, although validation picked 0.29.
+- The report calls the logistic regression L1-regularized, but the code uses L2.
